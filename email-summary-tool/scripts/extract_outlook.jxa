@@ -1,0 +1,90 @@
+ObjC.import('stdlib');
+
+function safe(fn, fallback) {
+  try {
+    const v = fn();
+    return v === undefined || v === null ? fallback : v;
+  } catch (_e) {
+    return fallback;
+  }
+}
+
+function normalizeDate(value) {
+  if (!value) return null;
+  try {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return d;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function toIsoLocal(dateObj) {
+  const d = dateObj || new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function run(argv) {
+  const hoursBack = Number.parseInt((argv[0] || '48'), 10) || 48;
+  const cutoff = new Date(Date.now() - hoursBack * 3600 * 1000);
+  const now = new Date();
+
+  const outlook = Application('com.microsoft.Outlook');
+  outlook.includeStandardAdditions = true;
+
+  if (!outlook.running()) {
+    outlook.launch();
+    delay(1);
+  }
+
+  let messages;
+  try {
+    messages = outlook.inbox().messages();
+  } catch (e) {
+    throw new Error(`Unable to access Outlook inbox: ${e.message}`);
+  }
+
+  const result = [];
+  let scannedCount = 0;
+
+  for (let i = 0; i < messages.length; i += 1) {
+    const msg = messages[i];
+    scannedCount += 1;
+
+    const receivedRaw = safe(() => msg.timeReceived(), null);
+    const receivedDate = normalizeDate(receivedRaw);
+    if (!receivedDate) continue;
+    if (receivedDate < cutoff) continue;
+
+    const senderObj = safe(() => msg.sender(), null);
+    const senderName =
+      safe(() => senderObj.name(), null) ||
+      safe(() => String(senderObj), '') ||
+      'Unknown sender';
+    const senderEmail = safe(() => senderObj.address(), '');
+
+    const item = {
+      subject: safe(() => msg.subject(), ''),
+      sender: senderName,
+      senderEmail,
+      receivedAt: toIsoLocal(receivedDate),
+      isUnread: safe(() => !msg.readStatus(), false),
+      isFlagged: safe(() => Number(msg.flaggedStatus()) !== 0, false),
+      importance: String(safe(() => msg.importance(), 'normal')),
+    };
+
+    result.push(item);
+  }
+
+  const payload = {
+    generatedAt: toIsoLocal(now),
+    windowHours: hoursBack,
+    scannedCount,
+    matchedCount: result.length,
+    messages: result,
+  };
+
+  return JSON.stringify(payload);
+}

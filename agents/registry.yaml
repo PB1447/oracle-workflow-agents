@@ -1,0 +1,12 @@
+version: 1
+agents:
+  - id: ohips-cp-agent
+    name: OHIPS CP Agent
+    status: active
+    owner: james.udall@oracle.com
+    purpose: Build weekly OHIPS reporting outputs from Jira and Confluence data.
+    spec_path: agents/specs/ohips-cp-agent.md
+    run_mode: manual
+    approvals_required:
+      - before_upload_or_distribution
+    last_reviewed: 2026-04-10

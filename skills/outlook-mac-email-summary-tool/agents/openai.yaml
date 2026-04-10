@@ -1,0 +1,4 @@
+interface:
+  display_name: "Outlook Mac Email Summary"
+  short_description: "Build local Outlook-for-Mac email summaries"
+  default_prompt: "Build or update a local Outlook-for-Mac email-summary tool in this repo using local osascript automation only, with JSON/Markdown outputs, robust error handling, and launchd scheduling docs."

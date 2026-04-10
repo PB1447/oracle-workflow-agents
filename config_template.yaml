@@ -1,0 +1,24 @@
+confluence:
+  base_url: "https://your-instance.atlassian.net/wiki"
+  api_token: "YOUR_CONFLUENCE_API_TOKEN"
+  email: "your.email@example.com"
+  page_id: "123456"
+  # page_ids: ["123456", "234567"]  # Optional list of page IDs to fetch multiple pages
+
+jira:
+  base_url: "https://your-instance.atlassian.net"
+  api_token: "YOUR_JIRA_API_TOKEN"
+  email: "your.email@example.com"
+  fields: ["summary", "status", "assignee"]
+
+sharepoint:
+  site_url: "https://yourtenant.sharepoint.com/sites/YourSite"
+  document_library: "Documents"
+  folder_path: "/Shared Documents/WeeklyReports"
+  client_id: "YOUR_CLIENT_ID"
+  client_secret: "YOUR_CLIENT_SECRET"
+  tenant_id: "YOUR_TENANT_ID"
+
+output:
+  filename: "WeeklyReport.docx"
+  template_path: "word_template.docx"
